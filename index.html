@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout</title>
+
+<style>
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,Arial;
+  background:#0f0f0f;
+}
+
+.container{
+  display:flex;
+  min-height:100vh;
+}
+
+/* LEFT */
+.left{
+  flex:1;
+  background:#fff;
+  padding:40px;
+  box-sizing:border-box;
+}
+
+.checkout-subtitle{
+  font-size:13px;
+  color:#666;
+  text-align:center;
+  padding-bottom:12px;
+  margin-bottom:18px;
+  border-bottom:1px solid #eee;
+}
+
+h2{
+  font-size:20px;
+  margin-bottom:10px;
+}
+
+label{
+  font-size:12px;
+  color:#666;
+  display:block;
+  margin-top:10px;
+}
+
+input, select{
+  width:100%;
+  padding:11px;
+  margin-top:5px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  font-size:14px;
+  box-sizing:border-box;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+}
+
+.row div{ flex:1; }
+
+/* PAYMENT */
+.paybox{
+  border:1px solid #ddd;
+  border-radius:12px;
+  padding:12px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+}
+
+.paybox.active{
+  border:2px solid #111;
+  background:#f7f7f7;
+}
+
+.card-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:14px;
+  margin-top:20px;
+  background:black;
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+/* RIGHT */
+.right{
+  flex:1;
+  background:#111;
+  color:#fff;
+  padding:40px;
+  box-sizing:border-box;
+}
+
+.brand{
+  font-size:20px;
+  font-weight:600;
+}
+
+.price{
+  font-size:34px;
+  margin-top:15px;
+  color:#00ff99;
+}
+
+.info{
+  margin-top:15px;
+  color:#aaa;
+  font-size:14px;
+  line-height:1.5;
+}
+
+a{
+  color:#00ff99;
+  text-decoration:none;
+}
+
+@media(max-width:768px){
+  .container{flex-direction:column;}
+  .left,.right{padding:20px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LEFT -->
+<div class="left">
+
+<div class="checkout-subtitle">
+Initial payment for employment services
+</div>
+
+<h2>Checkout</h2>
+
+<form id="applicationForm">
+
+<label>Email</label>
+<input name="email" required>
+
+<div class="row">
+  <div>
+    <label>First Name</label>
+    <input name="firstName" required>
+  </div>
+  <div>
+    <label>Last Name</label>
+    <input name="lastName" required>
+  </div>
+</div>
+
+<label>Country</label>
+<select name="country" required>
+  <option>United States</option>
+  <option>Canada</option>
+  <option>United Kingdom</option>
+  <option>Germany</option>
+  <option>Nigeria</option>
+  <option>Ukraine</option>
+</select>
+
+<label>Address</label>
+<input name="address">
+
+<div class="row">
+  <input name="city" placeholder="City">
+  <input name="state" placeholder="State">
+</div>
+
+<input name="postal" placeholder="Postal Code">
+
+<h3>Payment method</h3>
+
+<div class="paybox active" onclick="select(this)">
+  <div class="card-left"><strong>Visa</strong></div>
+  <input type="radio" checked>
+</div>
+
+<div class="paybox" onclick="select(this)">
+  <div class="card-left"><strong>Mastercard</strong></div>
+  <input type="radio">
+</div>
+
+<button id="payBtn" type="submit">Pay $200</button>
+
+</form>
+
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+
+<div class="brand">JS Immigration Consulting</div>
+
+<div class="price">$200</div>
+
+<div class="info">
+Secure checkout system for immigration services.
+</div>
+
+<div class="info">
+About Us: We provide immigration consulting services across Canada.
+</div>
+
+</div>
+
+</div>
+
+<script>
+function select(el){
+  document.querySelectorAll('.paybox').forEach(e=>{
+    e.classList.remove('active');
+    e.querySelector('input').checked=false;
+  });
+  el.classList.add('active');
+  el.querySelector('input').checked=true;
+}
+
+document.getElementById("applicationForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const btn = document.getElementById("payBtn");
+  btn.innerText = "Processing...";
+  btn.disabled = true;
+
+  const data = Object.fromEntries(new FormData(e.target));
+
+  try {
+    await fetch("/.netlify/functions/telegram", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+},
+      body: JSON.stringify(data)
+    });
+
+    setTimeout(() => {
+      window.location.href = "preparing.html";
+    }, 2500);
+
+  } catch (err) {
+    alert("Error");
+    btn.innerText = "Pay $200";
+    btn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
